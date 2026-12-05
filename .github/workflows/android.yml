@@ -1,0 +1,43 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Analyze, test and compile
+        run: bash build_android.sh
+      - name: Verify and stage APK
+        run: |
+          test -s build/app/outputs/flutter-apk/app-release.apk
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          "$APKSIGNER" verify --verbose build/app/outputs/flutter-apk/app-release.apk
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/QuantBlitz.apk
+          sha256sum dist/QuantBlitz.apk > dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuantBlitz-APK
+          path: dist/
+          if-no-files-found: error
+      - name: Publish downloadable APK
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v2.0.${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/QuantBlitz.apk dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Quant Blitz $tag" --notes "Flutter Android APK built after analysis, automated tests and APK signature verification."
