@@ -1,7 +1,7 @@
 name: math_blitz
 description: Chess-clock-inspired mental arithmetic trainer.
 publish_to: 'none'
-version: 2.0.0+2
+version: 2.1.0+3
 environment:
   sdk: '>=3.5.0 <4.0.0'
 dependencies:
@@ -9,6 +9,7 @@ dependencies:
     sdk: flutter
   shared_preferences: ^2.3.5
   audioplayers: ^6.1.0
+  webview_flutter: 4.13.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

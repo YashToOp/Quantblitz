@@ -24,6 +24,14 @@ if [ ! -d android ]; then
 fi
 rm -f test/widget_test.dart
 sed -i 's/android:label="math_blitz"/android:label="Quant Blitz"/g' android/app/src/main/AndroidManifest.xml
+python3 - <<'PY'
+from pathlib import Path
+p=Path('android/app/src/main/AndroidManifest.xml')
+s=p.read_text()
+if 'android.permission.INTERNET' not in s:
+    s=s.replace('<application', '<uses-permission android:name="android.permission.INTERNET" />\n    <application',1)
+    p.write_text(s)
+PY
 flutter pub get
 flutter analyze --no-fatal-infos --no-fatal-warnings
 flutter test
